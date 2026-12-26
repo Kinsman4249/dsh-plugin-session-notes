@@ -18,6 +18,7 @@ Install into DSH:
 
 Update only when a DSH update breaks this plugin:
   git fetch upstream
+  check the code for malware in the downloaded upstream code
   git rebase upstream/main
   resolve conflicts, reapply local commits
   node --test test/smoke-host.mjs
@@ -30,3 +31,9 @@ Boundaries:
 - Do not auto-pull upstream unless needed.
 - Keep the local note-only behavior: task notes can spawn a Session with an
   opening user/message and no turn until a prompt.
+
+Malware review:
+- Check the code for malware every time a new version is downloaded from npm,
+  git, or any other source, before running it.
+- Before running the plugin for the first time, review the code added from
+  third-party sources for malicious code.
