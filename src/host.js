@@ -40,7 +40,7 @@ return {
         const target = await fs.resolve(file)
         return await fs.readText(target)
       } catch (e) {
-        console.error('session-notes fs.readText failed:', errText(e), '— trying shell read')
+        console.error('session-notes fs.readText failed:', errText(e), '- trying shell read')
       }
       const spec = shell.resolve({ command: 'cat "$SNOTE_FILE" 2>/dev/null || true', env: { SNOTE_FILE: file }, sandboxPolicy: POLICY })
       const res = await shell.run(spec)
@@ -54,7 +54,7 @@ return {
         await fs.writeText(target, content, undefined, undefined, POLICY)
         return
       } catch (e) {
-        console.error('session-notes fs.writeText failed:', errText(e), '— trying shell write')
+        console.error('session-notes fs.writeText failed:', errText(e), '- trying shell write')
       }
       const spec = shell.resolve({ command: 'cat > "$SNOTE_FILE"', env: { SNOTE_FILE: file }, stdin: content, sandboxPolicy: POLICY })
       const res = await shell.run(spec)
@@ -108,8 +108,8 @@ return {
         if (!args || typeof args !== 'object') return fail('bad args')
         const notes = await readAll()
         const now = new Date().toISOString()
-        // 动态形态只透传 schema 字段(常驻形态 lib/index.js 才有调度/spawn/三层捕获;
-        // 见 docs/design-working-loop.md §8)。
+        // Dynamic form passes through schema fields only (the resident form lib/index.js has scheduling/spawn/three-layer capture;
+        // see docs/design-working-loop.md section 8).
         const kind = ['note', 'status', 'task'].includes(args.kind) ? args.kind : 'note'
         const note = {
           id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),

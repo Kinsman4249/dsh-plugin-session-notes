@@ -65,9 +65,9 @@ return {
           sessionId: S.sessionId || '', workspacePath: S.workspacePath || '',
           workspaceTitle: S.workspaceTitle || '', quote: quote, note: text,
         })
-        showToast('已记便签 ✓')
+        showToast('Note saved')
         return note
-      } catch (e) { showErr('保存失败', e); return null }
+      } catch (e) { showErr('Save failed', e); return null }
     }
     const addManualNote = async (scope, quote, text) => {
       try {
@@ -75,11 +75,11 @@ return {
         if (scope === 'session') { payload.sessionId = S.sessionId || ''; payload.workspacePath = S.workspacePath || '' }
         else if (scope === 'workspace') { payload.sessionId = ''; payload.workspacePath = S.workspacePath || '' }
         else { payload.sessionId = ''; payload.workspacePath = '' }
-        if (scope === 'session' && !S.sessionId) { showToast('当前没有打开的会话,已存为全局便签') }
+        if (scope === 'session' && !S.sessionId) { showToast('No open session; saved as a global note') }
         const note = await addNoteRpc(payload)
-        showToast('已新建便签 ✓')
+        showToast('Note created')
         return note
-      } catch (e) { showErr('保存失败', e); return null }
+      } catch (e) { showErr('Save failed', e); return null }
     }
     const updateNote = async (id, text) => {
       try {
@@ -87,26 +87,26 @@ return {
         if (res && res.ok) {
           const n = S.notes.find((x) => x.id === id)
           if (n) { n.note = res.note.note; n.updatedAt = res.note.updatedAt }
-          emit(); applyAll(); showToast('已更新 ✓')
+          emit(); applyAll(); showToast('Updated')
           return n || res.note
         }
-        showErr('更新失败', (res && res.error) || new Error('unknown'))
+        showErr('Update failed', (res && res.error) || new Error('unknown'))
         return null
-      } catch (e) { showErr('更新失败', e); return null }
+      } catch (e) { showErr('Update failed', e); return null }
     }
     const deleteNote = async (id) => {
       try {
         const res = await host.call('notes/delete', { id })
         if (res && res.ok) {
           S.notes = S.notes.filter((x) => x.id !== id)
-          emit(); applyAll(); showToast('已删除')
-        } else showErr('删除失败', (res && res.error) || new Error('unknown'))
-      } catch (e) { showErr('删除失败', e) }
+          emit(); applyAll(); showToast('Deleted')
+        } else showErr('Delete failed', (res && res.error) || new Error('unknown'))
+      } catch (e) { showErr('Delete failed', e) }
     }
 
     const sendToComposer = (n) => {
       const actions = S.inputActions
-      if (!actions || typeof actions.setDraft !== 'function') { showToast('当前没有可用的输入框', 3600); return false }
+      if (!actions || typeof actions.setDraft !== 'function') { showToast('No composer available', 3600); return false }
       const parts = []
       if (n.note) parts.push(n.note)
       if (n.quote) parts.push('> ' + n.quote)
@@ -114,9 +114,9 @@ return {
       const draft = S.draftText || ''
       try {
         actions.setDraft(draft ? draft + '\n\n' + text : text)
-        showToast('已追加到对话框 ✓')
+        showToast('Appended to composer')
         return true
-      } catch (e) { showErr('插入失败', e); return false }
+      } catch (e) { showErr('Insert failed', e); return false }
     }
 
     // ---------- highlight engine ----------
@@ -401,18 +401,18 @@ return {
     }
 
     const revealNote = (id) => {
-      if (!container) { showToast('消息区未就绪'); return }
+      if (!container) { showToast('Message area not ready'); return }
       applyAll()
       if (supportsHighlight) {
         const nr = noteRanges.find((x) => x.id === id)
-        if (!nr || !rangeAlive(nr)) { showToast('未找到划线文本(消息可能未加载)', 3600); return }
+        if (!nr || !rangeAlive(nr)) { showToast('Highlighted text not found (message may not be loaded)', 3600); return }
         const el = nr.range.startContainer.parentElement
         try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }) } catch (e) { el.scrollIntoView() }
         return
       }
       const cssEscape = (s) => ((window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/[^a-zA-Z0-9_-]/g, '\\$&'))
       const mark = container.querySelector('mark.snote-mark[data-snote-id="' + cssEscape(id) + '"]')
-      if (!mark) { showToast('未找到划线文本(消息可能未加载)', 3600); return }
+      if (!mark) { showToast('Highlighted text not found (message may not be loaded)', 3600); return }
       try { mark.scrollIntoView({ behavior: 'smooth', block: 'center' }) } catch (e) { mark.scrollIntoView() }
       mark.classList.remove('snote-flash')
       void mark.offsetWidth
@@ -516,7 +516,7 @@ return {
           top: Math.max(64, sel.y - 46) + 'px',
         },
         onClick: () => { S.editing = { mode: 'new', quote: sel.quote }; S.sel = null; emit() },
-      }, '📝 记便签')
+      }, 'Note')
     }
 
     const Editor = (props) => {
@@ -582,31 +582,31 @@ return {
         sendToComposer({ id: editing.id, quote: editing.quote, note: editing.text })
       }
       const viewDelete = () => {
-        if (window.confirm('删除这条便签?')) { deleteNote(editing.id); close() }
+        if (window.confirm('Delete this note?')) { deleteNote(editing.id); close() }
       }
 
-      const title = isView ? '便签' : editing.mode === 'edit' ? '编辑便签' : editing.mode === 'manual' ? '新建便签' : '记便签'
+      const title = isView ? 'Note' : editing.mode === 'edit' ? 'Edit note' : editing.mode === 'manual' ? 'New note' : 'Note'
       const scopeRow = editing.mode === 'manual'
         ? React.createElement('div', { className: 'snote-scope-row' },
-            React.createElement('span', { className: 'snote-scope-label' }, '归属'),
+            React.createElement('span', { className: 'snote-scope-label' }, 'Scope'),
             React.createElement('select', {
               className: 'snote-select', value: scope,
               onChange: (e) => setScope(e.target.value),
             },
-              React.createElement('option', { value: 'session' }, '本会话' + (S.sessionId ? '' : '(未打开,将存为全局)')),
-              React.createElement('option', { value: 'workspace' }, '当前目录' + (S.workspaceTitle ? '(' + S.workspaceTitle + ')' : '')),
-              React.createElement('option', { value: 'global' }, '全局 dsh'),
+              React.createElement('option', { value: 'session' }, 'This session' + (S.sessionId ? '' : ' (not open; will save globally)')),
+              React.createElement('option', { value: 'workspace' }, 'Current directory' + (S.workspaceTitle ? '(' + S.workspaceTitle + ')' : '')),
+              React.createElement('option', { value: 'global' }, 'Global DSH'),
             ),
           )
         : null
       const quoteBlock = editing.mode === 'manual'
         ? React.createElement('textarea', {
             className: 'snote-quote-input', value: quote,
-            placeholder: '引用原文(可选,会话内匹配到时显示划线)',
+            placeholder: 'Quoted text (optional; highlights when matched in the session)',
             onChange: (e) => setQuote(e.target.value),
           })
         : ((editing.quote || '').trim()
-            ? React.createElement('div', { className: 'snote-quote' }, '「' + (editing.quote.length > 300 ? editing.quote.slice(0, 300) + '…' : editing.quote) + '」')
+            ? React.createElement('div', { className: 'snote-quote' }, '"' + (editing.quote.length > 300 ? editing.quote.slice(0, 300) + '...' : editing.quote) + '"')
             : null)
 
       if (isView) {
@@ -614,12 +614,12 @@ return {
           React.createElement('div', { className: 'snote-modal', onClick: (e) => { e.stopPropagation() } },
             React.createElement('div', { className: 'snote-modal-title' }, title),
             quoteBlock,
-            React.createElement('div', { className: 'snote-view-note' }, (editing.text || '').trim() ? editing.text : '(空)'),
+            React.createElement('div', { className: 'snote-view-note' }, (editing.text || '').trim() ? editing.text : '(empty)'),
             React.createElement('div', { className: 'snote-modal-actions' },
-              React.createElement('button', { className: 'snote-btn snote-btn-danger', onClick: viewDelete }, '删除'),
-              React.createElement('button', { className: 'snote-btn snote-btn-send', onClick: viewSend, style: { marginLeft: 'auto' } }, '发送到对话框'),
-              React.createElement('button', { className: 'snote-btn', onClick: enterEdit }, '编辑'),
-              React.createElement('button', { className: 'snote-btn snote-btn-primary', onClick: close }, '关闭'),
+              React.createElement('button', { className: 'snote-btn snote-btn-danger', onClick: viewDelete }, 'Delete'),
+              React.createElement('button', { className: 'snote-btn snote-btn-send', onClick: viewSend, style: { marginLeft: 'auto' } }, 'Send to composer'),
+              React.createElement('button', { className: 'snote-btn', onClick: enterEdit }, 'Edit'),
+              React.createElement('button', { className: 'snote-btn snote-btn-primary', onClick: close }, 'Close'),
             ),
           ),
         )
@@ -633,25 +633,25 @@ return {
           quoteBlock,
           React.createElement('textarea', {
             ref: (el) => { areaRef.current = el },
-            className: 'snote-input', value: note, placeholder: '便签内容… (⌘/Ctrl+Enter 保存)',
+            className: 'snote-input', value: note, placeholder: 'Note text... (Cmd/Ctrl+Enter to save)',
             onChange: (e) => setNote(e.target.value),
             onKeyDown: (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) save() },
           }),
           React.createElement('div', { className: 'snote-modal-actions' },
-            React.createElement('button', { className: 'snote-btn', onClick: cancelEdit }, '取消'),
+            React.createElement('button', { className: 'snote-btn', onClick: cancelEdit }, 'Cancel'),
             editing.mode === 'new'
-              ? React.createElement('button', { className: 'snote-btn snote-btn-send', title: '只发送到输入框,不保存便签、不划线', onClick: sendNewOnly }, '发送到对话框')
+              ? React.createElement('button', { className: 'snote-btn snote-btn-send', title: 'Send to composer only; do not save or highlight', onClick: sendNewOnly }, 'Send to composer')
               : null,
             showSend
-              ? React.createElement('button', { className: 'snote-btn snote-btn-send', onClick: saveAndSend }, '发送到对话框')
+              ? React.createElement('button', { className: 'snote-btn snote-btn-send', onClick: saveAndSend }, 'Send to composer')
               : null,
-            React.createElement('button', { className: 'snote-btn snote-btn-primary', onClick: save }, '保存'),
+            React.createElement('button', { className: 'snote-btn snote-btn-primary', onClick: save }, 'Save'),
           ),
         ),
       )
     }
 
-    const trunc = (s, n) => (s.length > n ? s.slice(0, n) + '…' : s)
+    const trunc = (s, n) => (s.length > n ? s.slice(0, n) + '...' : s)
     const shortId = (id) => (id ? id.slice(0, 8) : '?')
     const fmtTime = (iso) => {
       const d = new Date(iso)
@@ -670,28 +670,28 @@ return {
     const NoteCard = (props) => {
       const n = props.note
       const isCurrent = S.sessionId && n.sessionId === S.sessionId
-      const scopeTag = n.sessionId ? (isCurrent ? '本会话' : '会话 ' + shortId(n.sessionId)) : (n.workspacePath ? (n.workspaceTitle || '目录') : '全局')
+      const scopeTag = n.sessionId ? (isCurrent ? 'This session' : 'Session ' + shortId(n.sessionId)) : (n.workspacePath ? (n.workspaceTitle || 'Directory') : 'Global')
       return React.createElement('div', { className: 'snote-card' },
-        n.quote ? React.createElement('div', { className: 'snote-card-quote' }, '「' + trunc(n.quote || '', 90) + '」') : null,
-        React.createElement('div', { className: 'snote-card-note' }, n.note || '(空)'),
+        n.quote ? React.createElement('div', { className: 'snote-card-quote' }, '"' + trunc(n.quote || '', 90) + '"') : null,
+        React.createElement('div', { className: 'snote-card-note' }, n.note || '(empty)'),
         React.createElement('div', { className: 'snote-card-meta' },
           React.createElement('span', { className: 'snote-card-src', title: n.workspacePath || '' }, scopeTag),
           React.createElement('span', { className: 'snote-card-time' }, fmtTime(n.createdAt)),
         ),
         React.createElement('div', { className: 'snote-card-actions' },
-          isCurrent && n.quote ? React.createElement('button', { className: 'snote-mini', onClick: () => revealNote(n.id) }, '定位') : null,
+          isCurrent && n.quote ? React.createElement('button', { className: 'snote-mini', onClick: () => revealNote(n.id) }, 'Locate') : null,
           React.createElement('button', {
-            className: 'snote-mini snote-mini-send', title: '追加到当前会话的输入框',
+            className: 'snote-mini snote-mini-send', title: 'Append to the current session composer',
             onClick: () => sendToComposer(n),
-          }, '发送到对话框'),
+          }, 'Send to composer'),
           React.createElement('button', {
             className: 'snote-mini',
             onClick: () => { S.editing = { mode: 'edit', id: n.id, quote: n.quote, text: n.note }; emit() },
-          }, '编辑'),
+          }, 'Edit'),
           React.createElement('button', {
             className: 'snote-mini snote-mini-danger',
-            onClick: () => { if (window.confirm('删除这条便签?')) deleteNote(n.id) },
-          }, '删除'),
+            onClick: () => { if (window.confirm('Delete this note?')) deleteNote(n.id) },
+          }, 'Delete'),
         ),
       )
     }
@@ -716,25 +716,25 @@ return {
       }
       return React.createElement('div', { className: inTab ? 'snote-tabpane' : 'snote-panel', 'data-snote-ui': true },
         React.createElement('div', { className: 'snote-panel-head' },
-          React.createElement('span', { className: 'snote-panel-title' }, '会话便签'),
-          React.createElement('span', { className: 'snote-panel-sub' }, String(S.notes.length) + ' 条'),
+          React.createElement('span', { className: 'snote-panel-title' }, 'Session notes'),
+          React.createElement('span', { className: 'snote-panel-sub' }, String(S.notes.length) + ' notes'),
           React.createElement('button', {
-            className: 'snote-new-btn', title: '新建便签(会话/目录/全局)', onClick: openManual,
-          }, '＋ 新建'),
+            className: 'snote-new-btn', title: 'Create note (session/workspace/global)', onClick: openManual,
+          }, '+ New'),
           React.createElement('button', {
-            className: 'snote-panel-close', title: '关闭',
+            className: 'snote-panel-close', title: 'Close',
             onClick: closePanel,
-          }, '✕'),
+          }, 'x'),
         ),
         React.createElement('div', { className: 'snote-tabs' },
-          tab('all', '全部 ' + S.notes.length),
-          tab('workspace', S.workspaceTitle ? (S.workspaceTitle + ' ' + wsCount) : '当前目录'),
-          tab('session', '本会话 ' + sCount),
+          tab('all', 'All ' + S.notes.length),
+          tab('workspace', S.workspaceTitle ? (S.workspaceTitle + ' ' + wsCount) : 'Current directory'),
+          tab('session', 'This session ' + sCount),
         ),
-        S.error ? React.createElement('div', { className: 'snote-empty' }, '加载失败: ' + S.error) : null,
+        S.error ? React.createElement('div', { className: 'snote-empty' }, 'Load failed: ' + S.error) : null,
         !S.error && list.length === 0
           ? React.createElement('div', { className: 'snote-empty' },
-              S.notes.length === 0 ? '还没有便签。选中消息文字点「📝 记便签」,或点右上「＋ 新建」。' : '此过滤条件下没有便签。')
+              S.notes.length === 0 ? 'No notes yet. Select message text and click "Note", or click "+ New" at top right.' : 'No notes for this filter.')
           : null,
         React.createElement('div', { className: 'snote-list' },
           list.map((n) => React.createElement(NoteCard, { key: n.id, note: n })),
@@ -772,7 +772,7 @@ return {
       const sid = props.sessionId
       const count = sid ? S.notes.filter((n) => n.sessionId === sid).length : 0
       return React.createElement('button', {
-        className: 'snote-header-btn', 'data-snote-ui': true, title: '打开会话便签面板',
+        className: 'snote-header-btn', 'data-snote-ui': true, title: 'Open session notes panel',
         onClick: () => {
           if (rightbar !== null && sid) {
             try { rightbar.openTabIn(sid, 'session-notes') } catch (e) { S.panelOpen = !S.panelOpen; emit() }
@@ -780,7 +780,7 @@ return {
           }
           S.panelOpen = !S.panelOpen; emit()
         },
-      }, '便签' + (count > 0 ? ' · ' + count : ''))
+      }, 'Notes' + (count > 0 ? ' - ' + count : ''))
     }
 
     document.addEventListener('click', (ev) => {
@@ -875,21 +875,21 @@ return {
     // ---------- slot registrations ----------
     ctx.effect(() => slots.inject('conversation.composer.dock', () =>
       slots.register(
-        { name: 'conversation.composer.dock', id: 'session-notes-anchor', order: 90, label: '便签锚点' },
+        { name: 'conversation.composer.dock', id: 'session-notes-anchor', order: 90, label: 'Notes anchor' },
         (props) => React.createElement(Anchor, props),
       ),
     ))
 
     ctx.effect(() => slots.inject('conversation.session.header.utilities', () =>
       slots.register(
-        { name: 'conversation.session.header.utilities', id: 'session-notes-toggle', order: 60, label: '便签' },
+        { name: 'conversation.session.header.utilities', id: 'session-notes-toggle', order: 60, label: 'Notes' },
         (props) => React.createElement(HeaderBtn, props),
       ),
     ))
 
     ctx.effect(() => slots.inject('shell.overlay', () =>
       slots.register(
-        { name: 'shell.overlay', id: 'session-notes-ui', order: 50, label: '会话便签' },
+        { name: 'shell.overlay', id: 'session-notes-ui', order: 50, label: 'Session notes' },
         () => React.createElement(OverlayUI),
       ),
     ))
@@ -902,7 +902,7 @@ return {
         id: 'session-notes',
         kind: 'session-notes',
         priority: 'extension',
-        title: () => '便签',
+        title: () => 'Notes',
       })
       const disposeBody = ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register(
         { name: 'sidebar.right.pane.tab', key: 'session-notes' },
