@@ -105,9 +105,9 @@ inject `sessions`，与 dsh-files 同款）；失败则 toast 出 sessionId。
 
 记便签时 host 对来源会话取 page(-1)：
 
-1. **quote**（已有）——高亮原文，精确；
-2. **excerpt.containing**——≤ 创建时刻最近一条 assistant 消息（截 2000，头尾保留）；
-3. **excerpt.intent**——≤ 创建时刻最近一条 `source.kind==='user'` 的用户消息（截 500），
+1. **quote**（已有）--高亮原文，精确；
+2. **excerpt.containing**--≤ 创建时刻最近一条 assistant 消息（截 2000，头尾保留）；
+3. **excerpt.intent**--≤ 创建时刻最近一条 `source.kind==='user'` 的用户消息（截 500），
    即「当时的提问」，任务意图最自然的陈述。
 
 高亮落在更早的消息上时，由 spawn 时的窗口摘要兜底。全部 best-effort try/catch。
@@ -154,7 +154,7 @@ inject `sessions`，与 dsh-files 同款）；失败则 toast 出 sessionId。
 
 | 优先级 | 区块 | 预算 | 超限砍法 |
 | --- | --- | --- | --- |
-| 永不砍 | 任务字段 + 高亮原文 + 当时的提问 + 起手指示 | ~1.5K+1K | — |
+| 永不砍 | 任务字段 + 高亮原文 + 当时的提问 + 起手指示 | ~1.5K+1K | - |
 | 先砍 | 窗口摘要 | ≤3K | 先截每条，再从最旧条目开始丢 |
 | 后砍 | 所在消息节选 | ≤2K | 砍尾保头 |
 | 弹性 | status 快照 | 余量 | 最后截断 |
@@ -167,7 +167,7 @@ inject `sessions`，与 dsh-files 同款）；失败则 toast 出 sessionId。
 ## 4. 调度器（host，lib/index.js）
 
 - **事实源是落盘数据**：60s `setInterval` 扫描 notes.json，不用 setTimeout 记状态。
-  启动时先跑一次检测轮询再 sweep（过期 auto 任务照常自动开——一次性闩锁保证不会
+  启动时先跑一次检测轮询再 sweep（过期 auto 任务照常自动开--一次性闩锁保证不会
   连环补射）。
 - **触发条件**：`kind==='task' && !done && dueAt && !firedAt && now >= dueAt`。
   已勾 done 的永不触发。
@@ -216,7 +216,7 @@ inject `sessions`，与 dsh-files 同款）；失败则 toast 出 sessionId。
 - **V3**（部分实现）：spawnLog 已落盘并在卡片显示「上次尝试」；「未完成重试」=
   手动再点 spawn。
 - **动态形态（src/）**：只透传新 schema 字段（add/update 不丢数据），无调度无
-  spawn（sessionController 不在其 ctx 里）——README 注明任务/调度需常驻形态。
+  spawn（sessionController 不在其 ctx 里）--README 注明任务/调度需常驻形态。
 
 ## 9. 已验证的边界行为
 

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-27
+
 ### Changed
 
 - Migrated the legacy `src/client.js` timer inject from `timer` to `std:timer`
