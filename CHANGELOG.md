@@ -13,6 +13,8 @@
   syntax checks pass on 0.4.0-rc.1.
 - The host's `workspaceRegistry.resolveByPath` and `archivedSessionIds` calls
   remain present in DSH 0.4.0-rc.1's workspace registry.
+- Verified on DSH 0.4.0-rc.1: the live `/session-notes/api/list` route returns
+  HTTP 200 with `{ ok: true, notes: [] }` on a throwaway Host.
 
 ## [1.0.2-local.1] - 2026-12-25
 
