@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [1.0.2-local.2] - 2026-12-27
+
+### Changed
+
+- Migrated the legacy `src/client.js` timer inject from `timer` to `std:timer`
+  for DSH 0.4. The runtime `lib/client.js` already injects only
+  `slots`/`sessions` and uses native timers, so its behavior is unchanged.
+- Verified the host smoke test passes (`ALL PASS`) and `lib/index.js`/`lib/client.js`
+  syntax checks pass on 0.4.0-rc.1.
+- The host's `workspaceRegistry.resolveByPath` and `archivedSessionIds` calls
+  remain present in DSH 0.4.0-rc.1's workspace registry.
+
 ## [1.0.2-local.1] - 2026-12-25
 
 ### Added

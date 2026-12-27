@@ -1,5 +1,5 @@
 return {
-  inject: ['timer'],
+  inject: ['std:timer'],
   apply(ctx) {
     const slots = ctx.get('slots')
     if (slots === undefined) return
