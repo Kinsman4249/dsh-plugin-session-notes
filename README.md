@@ -14,6 +14,15 @@ Package name: `@Kinsman4249/dsh-session-notes` (upstream package `dsh-session-no
 - Local fork changes: note-only task-note option; English resident UI/host strings; legacy `src/client.js` timer inject migrated to `std:timer` for DSH 0.4; runtime client injects only `slots`/`sessions` with native timers.
 - Release history and tags are in [CHANGELOG.md](CHANGELOG.md).
 
+## DSH compatibility
+
+Tested DeepSeek Harness versions and the release/branch to use for each:
+
+| DSH version | Release/branch to use | Verification notes |
+|---|---|---|
+| `0.4.0-rc.1` | `main`, release `v1.2.0` (package `1.0.2`) | Smoke test passed; live `/session-notes/api/list` returns 200 |
+| `0.3.0-rc.5` | `main`, release `v1.2.0` (package `1.0.2`) | Smoke test passed; runtime client works on both DSH 0.3 and 0.4 |
+
 ## What the plugin does
 
 - Highlight any sentence in a conversation and attach a sticky note.
