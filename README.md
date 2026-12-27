@@ -2,7 +2,7 @@
 
 Session Notes lets you highlight text in a conversation and attach sticky notes to it. This repo is the Kinsman4249 fork of `iptton-ai/dsh-plugin-session-notes`, with one local addition: task notes can start a new Session in note-only mode. The opening message is appended to the Session log as a visible `user/message` without starting a turn, so no model request runs until someone prompts in that Session. The resident UI strings, host messages, and generated opening message are English.
 
-Upstream: https://github.com/iptton-ai/dsh-plugin-session-notes
+Upstream: [iptton-ai/dsh-plugin-session-notes](https://github.com/iptton-ai/dsh-plugin-session-notes).
 
 Package name: `@Kinsman4249/dsh-session-notes` (upstream package `dsh-session-notes`).
 
