@@ -5,7 +5,7 @@ dsh-plugin-session-notes is a fork of iptton-ai/dsh-plugin-session-notes.
 The local package name is `@Kinsman4249/dsh-session-notes`.
 
 Pinned upstream: main, `5653b7060b1b4b6a7217ed536ea93748c256c9c9`, package
-version 1.0.1. Local version: 1.0.2. Local changes: note-only task-note option,
+version 1.0.1. Local version: 1.1.0. Local changes: note-only task-note option,
 English resident UI/host strings, the smoke test assertions, and the legacy
 `src/client.js` timer inject migrated to `std:timer` for DSH 0.4. The runtime
 `lib/client.js` injects only `slots`/`sessions` and uses native timers.

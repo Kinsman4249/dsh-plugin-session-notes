@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
+### Changed
+
+- Renamed the package to `@Kinsman4249/dsh-session-notes`; updated the bundle row, client module id, package metadata, and README install and package references.
+- Rewrote README.md in English-only direct voice.
+
+### Added
+
+- Added icon.svg and wired icon metadata and exports.
+
 ## [1.0.2] - 2026-12-27
 
 ### Changed
