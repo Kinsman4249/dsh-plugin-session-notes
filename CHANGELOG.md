@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-27
+
+### Changed
+
+- Added a `## Pinning for cybersecurity` note to README.md explaining that upstream fork iptton-ai/dsh-plugin-session-notes commit 5653b70 is pinned for cybersecurity reasons and the automated tooling chain checks downloaded upstream code.
+- Genericized README install directions with direct GitHub and local-clone options using `<profile>` and `<path-to-repo>` placeholders.
+
 ## [1.2.2] - 2026-12-27
 
 ### Changed
