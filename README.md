@@ -14,6 +14,10 @@ Package name: `@Kinsman4249/dsh-session-notes` (upstream package `dsh-session-no
 - Local fork changes: note-only task-note option; English resident UI/host strings; legacy `src/client.js` timer inject migrated to `std:timer` for DSH 0.4; runtime client injects only `slots`/`sessions` with native timers.
 - Release history and tags are in [CHANGELOG.md](CHANGELOG.md).
 
+## Pinning for cybersecurity
+
+This repo pins upstream fork [iptton-ai/dsh-plugin-session-notes](https://github.com/iptton-ai/dsh-plugin-session-notes) at commit `5653b70` for cybersecurity reasons. The automated tooling chain checks downloaded upstream code to prevent upstream attacks, and the local repo keeps the reviewed upstream version fixed. Local fork changes on top of the pinned upstream are listed under Changes in this fork.
+
 ## DSH compatibility
 
 Tested DeepSeek Harness versions and the release/branch to use for each:
