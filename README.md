@@ -6,6 +6,14 @@ Upstream: https://github.com/iptton-ai/dsh-plugin-session-notes
 
 Package name: `@Kinsman4249/dsh-session-notes` (upstream package `dsh-session-notes`).
 
+## Changes in this fork
+
+- Package renamed to `@Kinsman4249/dsh-session-notes`; bundle row, client module id, metadata, and README install/package references updated.
+- README rewritten English-only in direct practical voice.
+- Added icon.svg and wired icon metadata and exports.
+- Local fork changes: note-only task-note option; English resident UI/host strings; legacy `src/client.js` timer inject migrated to `std:timer` for DSH 0.4; runtime client injects only `slots`/`sessions` with native timers.
+- Release history and tags are in [CHANGELOG.md](CHANGELOG.md).
+
 ## What the plugin does
 
 - Highlight any sentence in a conversation and attach a sticky note.
