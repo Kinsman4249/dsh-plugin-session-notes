@@ -50,10 +50,16 @@ Host behavior in `lib/index.js`:
 
 ## Install
 
-This fork lives at `~/github/dsh-plugin-session-notes`. Install it as a local profile bundle:
+### Direct from GitHub (no clone needed)
+
+- DSH UI: Plugins -> Add plugin -> Git repository, paste `https://github.com/Kinsman4249/dsh-plugin-session-notes.git`.
+- CLI: `dsh plugin --profile <profile> add git+https://github.com/Kinsman4249/dsh-plugin-session-notes.git`.
+
+### From a local clone
 
 ```bash
-dsh plugin --profile <profile> add ~/github/dsh-plugin-session-notes
+git clone https://github.com/Kinsman4249/dsh-plugin-session-notes.git <path-to-repo>
+dsh plugin --profile <profile> add <path-to-repo>
 ```
 
 Or install the absolute repo path through `plugin_manager` `install_bundle` while DSH runs. Restart DSH after install so the browser bundle is picked up.
