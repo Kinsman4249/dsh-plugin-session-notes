@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-27
+
+### Changed
+
+- Changed README.md upstream attribution to a clickable link to iptton-ai/dsh-plugin-session-notes.
+
 ## [1.2.1] - 2026-12-27
 
 ### Changed
