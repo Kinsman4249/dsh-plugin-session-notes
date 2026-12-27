@@ -2,6 +2,7 @@
 
 dsh-plugin-session-notes is a fork of iptton-ai/dsh-plugin-session-notes.
 `origin` is the Kinsman4249 fork, `upstream` is iptton-ai/dsh-plugin-session-notes.
+The local package name is `@Kinsman4249/dsh-session-notes`.
 
 Pinned upstream: main, `5653b7060b1b4b6a7217ed536ea93748c256c9c9`, package
 version 1.0.1. Local version: 1.0.2. Local changes: note-only task-note option,

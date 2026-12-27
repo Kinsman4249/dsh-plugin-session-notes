@@ -1,5 +1,5 @@
 {
-  "name": "dsh-session-notes",
+  "name": "@Kinsman4249/dsh-session-notes",
   "version": "1.0.2",
   "description": "Highlight & annotate DSH conversations with sticky notes, plus a note-only new-session option that puts the opening message in chat without inference",
   "type": "module",
@@ -8,7 +8,17 @@
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg"
+  },
+  "icon": "./icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kinsman4249/dsh-plugin-session-notes.git"
+  },
+  "homepage": "https://github.com/Kinsman4249/dsh-plugin-session-notes#readme",
+  "bugs": {
+    "url": "https://github.com/Kinsman4249/dsh-plugin-session-notes/issues"
   },
   "dsh": {
     "manifestVersion": 1,

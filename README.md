@@ -1,50 +1,38 @@
-# dsh-session-notes (custom fork)
+# Session Notes
 
-Fork of `iptton-ai/dsh-plugin-session-notes`, with one local addition:
-task notes can start a new Session in **note-only** mode. The opening message is
-appended to the Session log as a visible `user/message` without starting a
-turn, so no model request runs until someone prompts in that Session.
-The resident UI strings, host messages, and generated opening message are
-English.
+Session Notes lets you highlight text in a conversation and attach sticky notes to it. This repo is the Kinsman4249 fork of `iptton-ai/dsh-plugin-session-notes`, with one local addition: task notes can start a new Session in note-only mode. The opening message is appended to the Session log as a visible `user/message` without starting a turn, so no model request runs until someone prompts in that Session. The resident UI strings, host messages, and generated opening message are English.
 
 Upstream: https://github.com/iptton-ai/dsh-plugin-session-notes
+
+Package name: `@Kinsman4249/dsh-session-notes` (upstream package `dsh-session-notes`).
 
 ## What the plugin does
 
 - Highlight any sentence in a conversation and attach a sticky note.
 - Keep notes in a right-side panel, filterable by current workspace or Session.
 - Persist notes as JSON at `~/.dsh/storages/session-notes/notes.json`.
-- Notes can be sent back to the composer.
-- Task notes can spawn a new Session with an opening message assembled from the
-  task and source context.
+- Send notes back to the composer.
+- Task notes can spawn a new Session with an opening message assembled from the task and source context.
 
 ## Local note-only option
 
-In the task note editor, the `Note only (no inference)` checkbox stores
-`noteOnly: true` on the note. The task card also has a `Note only` action that
-forces note-only mode for that spawn.
+In the task note editor, the `Note only (no inference)` checkbox stores `noteOnly: true` on the note. The task card also has a `Note only` action that forces note-only mode for that spawn.
 
-The New Session row also gets a `New session with note` button next to the
-workspace/preset controls. Clicking it opens the task editor with `Note only`
-checked; saving creates the task note and immediately spawns a note-only
-Session. The opening message is in chat with no inference until a prompt.
+The New Session row also gets a `New session with note` button next to the workspace/preset controls. Clicking it opens the task editor with `Note only` checked; saving creates the task note and immediately spawns a note-only Session. The opening message is in chat with no inference until a prompt.
 
 Host behavior in `lib/index.js`:
 
 - `POST /add` and `POST /update` store `noteOnly`.
 - `POST /spawn` accepts `{ id, noteOnly }`.
 - Scheduled auto-spawn uses the note's stored `noteOnly` flag.
-- In note-only mode the host appends a `user/message` with `surfaceOp: 'append'`
-  and flushes it, but does not call `sessionController.prompt()`. No turn starts.
+- In note-only mode the host appends a `user/message` with `surfaceOp: 'append'` and flushes it, but does not call `sessionController.prompt()`. No turn starts.
 
 ## Install
 
-This fork lives at `~/github/dsh-plugin-session-notes`. Install it as a local
-profile bundle:
+This fork lives at `~/github/dsh-plugin-session-notes`. Install it as a local profile bundle:
 
 ```bash
 dsh plugin --profile <profile> add ~/github/dsh-plugin-session-notes
 ```
 
-Or install the absolute repo path through `plugin_manager` `install_bundle`
-while DSH runs. Restart DSH after install so the browser bundle is picked up.
+Or install the absolute repo path through `plugin_manager` `install_bundle` while DSH runs. Restart DSH after install so the browser bundle is picked up.

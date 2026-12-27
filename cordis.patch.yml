@@ -1,4 +1,4 @@
-# Profile bundle layer for dsh-session-notes.
+# Profile bundle layer for @Kinsman4249/dsh-session-notes.
 #
 # DSH only treats a dependency as a profile bundle when its package.json declares
 # `dsh.bundle.patch` (see @deepseek-ai/dsh-package-manifest / app-boot's
@@ -8,7 +8,7 @@
 #
 # This file is the layer applied when the package is selected in the profile's
 # `dsh.profile.bundles` — which is what `dsh plugin --profile <name> add
-# dsh-session-notes` and the Web "Plugins" page do for you.
+# @Kinsman4249/dsh-session-notes` and the Web "Plugins" page do for you.
 #
 # The row `name` must resolve to this package: dsh-client-modules mounts a
 # package's browser half (its "./client" export) on the Loader row whose module
@@ -16,4 +16,4 @@
 # load the host half without the UI.
 - insert:
     - id: session-notes
-      name: 'dsh-session-notes'
+      name: '@Kinsman4249/dsh-session-notes'
