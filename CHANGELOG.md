@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-27
+
+### Changed
+
+- Updated LICENSE copyright holder and package.json author to Kinsman4249/Ethan Antonio while preserving upstream attribution.
+
 ## [1.2.3] - 2026-12-27
 
 ### Changed
