@@ -1,7 +1,7 @@
 {
   "name": "@Kinsman4249/dsh-session-notes",
   "version": "1.0.2",
-  "description": "Highlight & annotate DSH conversations with sticky notes, plus a note-only new-session option that puts the opening message in chat without inference",
+  "description": "Highlight & annotate DSH conversations with sticky notes, plus note-only draft sessions that appear in the sidebar under their workspace with the note kept as a composer draft until sent",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -32,5 +32,17 @@
     }
   },
   "license": "MIT",
-  "author": "Kinsman4249"
+  "author": "Kinsman4249",
+  "contributors": [
+    {
+      "name": "iptton-ai",
+      "url": "https://github.com/iptton-ai",
+      "role": "original dsh-plugin-session-notes upstream"
+    },
+    {
+      "name": "nvjaasouid",
+      "url": "https://github.com/nvjaasouid",
+      "role": "dsh-pending-session draft-to-sidebar mechanism"
+    }
+  ]
 }

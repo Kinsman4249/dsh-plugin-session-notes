@@ -204,9 +204,10 @@ inject `sessions`，与 dsh-files 同款）；失败则 toast 出 sessionId。
 
 | 路由 | 请求 | 响应 |
 | --- | --- | --- |
-| `POST /update`（扩展） | `{id, note?, kind?, next?, doneWhen?, done?, dueAt?, dueAction?, preset?}` | `{ok, note}` |
+| `POST /update`（扩展） | `{id, note?, kind?, title?, next?, doneWhen?, done?, dueAt?, dueAction?, preset?, noteOnly?}` | `{ok, note}` |
 | `POST /status-set` | `{workspacePath, workspaceTitle, text}` | `{ok, note}`（创建或替换） |
-| `POST /spawn` | `{id}` | `{ok, sessionId}` |
+| `POST /spawn` | `{id, noteOnly?, title?}` | `{ok, sessionId}` |
+| `POST /draft-finalize`（fork） | `{sessionId, title, workspacePath}` | `{ok, sessionId, workspaceId, renamed, turned}`（见 §10） |
 | `POST /ack` | `{id, action:'run'|'dismiss'|'restore-auto'|'cancel-due'}` | `{ok, note?}` |
 
 ## 8. 分期与形态边界
@@ -224,3 +225,63 @@ inject `sessions`，与 dsh-files 同款）；失败则 toast 出 sessionId。
 - page() `throughSeq:-1` 合法（=最新 cut）；cold 会话可读（sourceFor 不要求 live）。
 - create() 传 workspaceId 与 cwd 互斥；都不传则落到部署默认 cwd。
 - prompt 前提是会话有可用模型路由：新会话继承部署默认模型选择，无需 selectModel。
+
+## 10. Note-only draft Sessions (fork)
+
+The draft projection is adapted from [nvjaasouid/dsh-pending-session](https://github.com/nvjaasouid/dsh-pending-session) (MIT); only the draft behavior is adapted, not that plugin's delete-session feature. The original Session Notes design above is from [iptton-ai/dsh-plugin-session-notes](https://github.com/iptton-ai/dsh-plugin-session-notes) (MIT).
+
+### Flow
+
+1. The editor (`New session with note`) or the task card's `> Note only` action
+   saves the task note with `noteOnly: true` and `title`, then calls the client
+   `createPendingSession(title, text, workspaceId, workspacePath)`.
+2. The workspace is resolved from the note's `workspacePath`, then the current
+   Session's workspace membership, then the workspace title. The Session is
+   created with `sessions.create({ workspaceId })` (or `{}` for a global note)
+   and a pending record is stored in localStorage `session-notes.pending.v1`
+   as `{ sessionId, name, text, createdAt, workspaceId, workspacePath }`.
+3. `pendingUserTitle` renames the Session through `sessions.using(...)` and
+   `reference.binding.session.rename(name)`.
+4. `finalizeDraft` retains the Session via `sessions.using` and calls the host
+   `POST /session-notes/api/draft-finalize` `{ sessionId, title, workspacePath }`.
+   The host attaches the Session to the workspace (`workspaceRegistry.resolveByPath`
+   + `attachSession`), renames via `sessionTitle` if not already user-titled, and
+   appends `turn/start` `{ turn }` + `turn/end` `{ turn, reason: { kind: 'aborted', reason: { kind: 'user' } } }`
+   with no model call. `sessionListMetadata.blank` flips to false at `turn/start`,
+   so the Session lists like other conversations and the conversation header
+   chrome (including the Notes button) renders. The host skips the turn when the
+   Session already has a `turn/start`.
+5. The note text is stored as the composer draft in `dsh.conversation.<sessionId>`
+   (`rememberDraft`), and the Session opens via `uiWorkspace.openSession`.
+
+### Pending projection
+
+- `sessions.list.getSnapshot` is wrapped with a cached projection: a pending
+  entry whose row is visible in its workspace is projected as non-blank
+  (`blank: false`, title/displayTitle = dialog title, cwd: `''`). A synthetic
+  row (with `retainedBy: {}` and `projectionValues: {}`) covers a freshly created
+  Session that is not yet in the host list.
+- The original row is remembered and restored when the pending record is
+  removed, including rows that DSH's `publishRetention` writes back with only
+  `retainedBy` changed.
+- The plugin never calls `sessions.list.set` synchronously from inside its own
+  `sessions.list.subscribe` callback: zustand notifies listeners synchronously,
+  so that recursed without bound (the old crash that hid the session list and
+  Notes UI). `refreshPendingView` coalesces a re-entrant call to one later
+  notification.
+- `settlePending` removes a pending record when the host metadata says
+  `blank === false`, when the row is running, when the raw row became non-blank
+  with a newer `updatedAt`, or when an old record has no matching row (2-minute
+  grace). `migratePendingDrafts` matches older records to notes by text, moves
+  them under the note's workspace, and finalizes them; global drafts are
+  finalized without a workspace so they list like conversations in Ungrouped.
+
+### Host API
+
+- `POST /add`, `POST /update`: store `noteOnly` and `title`.
+- `POST /spawn`: `{ id, noteOnly, title }`. Note-only without title appends the
+  opening `user/message` (`surfaceOp: 'append'`) and the cancelled turn; with a
+  title it renames via `sessionTitle` and appends the turn. Note-only mode never
+  calls `sessionController.prompt`.
+- `POST /draft-finalize`: `{ sessionId, title, workspacePath }` returns
+  `{ ok, sessionId, workspaceId, renamed, turned }` and is idempotent.

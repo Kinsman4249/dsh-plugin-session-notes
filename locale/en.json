@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Session Notes",
-    "description": "Highlight and annotate DSH conversations with sticky notes, plus a note-only new-session option that puts the opening message in chat without inference."
+    "description": "Highlight and annotate DSH conversations with sticky notes, plus note-only draft sessions that appear in the sidebar under their workspace with the note kept as a composer draft until sent."
   }
 }

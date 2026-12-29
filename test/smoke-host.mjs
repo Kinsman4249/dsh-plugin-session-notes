@@ -245,6 +245,52 @@ section('P6 same-origin gate')
   disposeAll()
 }
 
+// ========== Phase 7: draft finalize (workspace attach + cancelled first turn) ==========
+section('P7 draft finalize')
+{
+  const draftSession = {
+    events: [{ type: 'session/title', data: { title: 'old', source: { kind: 'user' } } }],
+    snapshotEvents() { return this.events },
+    append(type, data) { this.events.push({ type, data }); return { type, data } },
+  }
+  const attachCalls = []
+  const wsObj = {
+    id: 'ws-draft',
+    sessionIds: [],
+    async attachSession(id) { attachCalls.push(id); this.sessionIds.push(id) },
+  }
+  const registry = {
+    archivedSessionIds: [],
+    async resolveByPath(path) { return path === '/tmp/proj' ? wsObj : undefined },
+  }
+  const titles = {
+    renameCalls: [],
+    rename(session, title) {
+      this.renameCalls.push([session, title])
+      session.append('session/title', { title, messageSeqs: [], source: { kind: 'user' } })
+      return { title, eventSeq: 1 }
+    },
+  }
+  const sessionsSvc = { get: (id) => id === 'sess-draft' ? draftSession : undefined, flush: async () => {} }
+  const ctx = mkCtx()
+  const baseGet = ctx.get
+  ctx.get = (name) => name === 'sessions' ? sessionsSvc : name === 'sessionTitle' ? titles
+    : name === 'workspaceRegistry' ? registry : baseGet(name)
+  mod.apply(ctx)
+  await sleep(150)
+  let r = await POST('/draft-finalize', { sessionId: 'sess-draft', title: 'My draft', workspacePath: '/tmp/proj' })
+  ok(r.ok && r.workspaceId === 'ws-draft', 'draft-finalize returns workspace id')
+  ok(attachCalls.length === 1 && attachCalls[0] === 'sess-draft', 'session attached to workspace')
+  ok(draftSession.events.some((e) => e.type === 'turn/start' && e.data.turn === 1), 'turn/start appended')
+  ok(draftSession.events.some((e) => e.type === 'turn/end' && e.data.turn === 1 && e.data.reason.kind === 'aborted'), 'turn/end aborted appended')
+  ok(titles.renameCalls.length === 1 && titles.renameCalls[0][1] === 'My draft', 'title renamed via sessionTitle')
+  r = await POST('/draft-finalize', { sessionId: 'sess-draft', title: 'My draft', workspacePath: '/tmp/proj' })
+  ok(draftSession.events.filter((e) => e.type === 'turn/start').length === 1, 'second finalize does not duplicate turn')
+  ok(attachCalls.length === 1, 'second finalize does not attach twice')
+  ok(titles.renameCalls.length === 1, 'second finalize does not rename twice')
+  disposeAll()
+}
+
 console.log('\n' + (failed === 0 ? 'ALL PASS' : failed + ' FAILED'))
 rmSync(home, { recursive: true, force: true })
 process.exit(failed === 0 ? 0 : 1)
