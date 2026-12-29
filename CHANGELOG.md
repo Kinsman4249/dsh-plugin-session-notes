@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-29
+
+### Added
+
+- Note-only draft Sessions: saving a note-only task (New session with note editor or the task card's `> Note only` action) creates a Session under the note's workspace, renames it to the dialog title, and appends a cancelled first turn (`turn/start` + `turn/end` aborted user, no model call) so the Session lists like other conversations with the Notes button visible immediately. The note text stays as the composer draft (`dsh.conversation.<sessionId>`); pending drafts are tracked in `session-notes.pending.v1`.
+- Host `POST /session-notes/api/draft-finalize` `{sessionId, title, workspacePath}`: attaches the Session to its workspace (`workspaceRegistry.resolveByPath` + `attachSession`), renames via `sessionTitle`, and appends the cancelled first turn (idempotent).
+- `test/draft-client.mjs` (8 client draft tests) and host smoke coverage for draft-finalize.
+- Credits: LICENSE now keeps the upstream iptton-ai copyright and credits nvjaasouid/dsh-pending-session for the adapted draft projection; README and package.json contributors updated.
+
+### Changed
+
+- README, AGENTS.md, package.json description, locale descriptions, and the design doc describe the note-only draft behavior (workspace grouping, cancelled first turn, composer draft, Notes button in drafts).
+- Pending drafts left from earlier versions are matched to their note by text and moved under that note's workspace; stale records are swept.
+
+### Fixed
+
+- Enabling the plugin no longer wipes the session list or Notes UI: the draft projection no longer calls `sessions.list.set` synchronously from inside its own list subscriber (unbounded recursion), restores original rows on settle, and gives synthetic pending rows the fields DSH dereferences.
+- Host note-only spawn with a title used a non-existent `session.rename`; it now renames through the `sessionTitle` service. Host note-only spawn paths also record the cancelled first turn.
+
 ## [1.2.6] - 2026-12-28
 
 ## [1.2.5] - 2026-12-27
