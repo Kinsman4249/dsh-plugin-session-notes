@@ -34,6 +34,7 @@ Tested DeepSeek Harness versions and the release/branch to use for each:
 
 | DSH version | Release/branch to use | Verification notes |
 |---|---|---|
+| `0.4.0-rc.2` | `main` (package `1.0.2`) | macOS desktop 2026-12-29: syntax checks + host smoke test + 8 draft-client tests pass; live `/session-notes/api/list` HTTP 200; row active |
 | `0.4.0-rc.1` | `main`, release `v1.2.5` (package `1.0.2`) | Smoke test passed; live `/session-notes/api/list` returns 200 |
 | `0.3.0-rc.5` | `main`, release `v1.2.5` (package `1.0.2`) | Smoke test passed; runtime client works on both DSH 0.3 and 0.4 |
 
