@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-29
+
+### Changed
+
+- Regression-tested on DSH 0.4.0-rc.2 macOS desktop on 2026-12-29 and added the rc.2 row to the README DSH compatibility table.
+
 ## [1.3.0] - 2026-12-29
 
 ### Added
