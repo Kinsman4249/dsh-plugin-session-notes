@@ -8,7 +8,7 @@ Package name: `@Kinsman4249/dsh-session-notes` (upstream package `dsh-session-no
 
 ## Credits and upstream
 
-- Original plugin: [iptton-ai/dsh-plugin-session-notes](https://github.com/iptton-ai/dsh-plugin-session-notes) by [iptton-ai](https://github.com/iptton-ai), MIT licensed. This fork pins upstream at commit `5653b70` (package version 1.0.1).
+- Original plugin: [iptton-ai/dsh-plugin-session-notes](https://github.com/iptton-ai/dsh-plugin-session-notes) by [iptton-ai](https://github.com/iptton-ai), MIT licensed. This fork is pinned at upstream commit `5653b70` (upstream package version 1.0.1).
 - Draft-to-sidebar mechanism adapted from [nvjaasouid/dsh-pending-session](https://github.com/nvjaasouid/dsh-pending-session) by [nvjaasouid](https://github.com/nvjaasouid), MIT licensed. Only the draft projection behavior was adapted; the upstream plugin's delete-session feature is intentionally not included.
 - Fork maintained by Kinsman4249 / Ethan Antonio.
 
@@ -34,7 +34,7 @@ Tested DeepSeek Harness versions and the release/branch to use for each:
 
 | DSH version | Release/branch to use | Verification notes |
 |---|---|---|
-| `0.4.0-rc.2` | `main` (package `1.0.2`) | macOS desktop 2026-12-29: syntax checks + host smoke test + 8 draft-client tests pass; live `/session-notes/api/list` HTTP 200; row active |
+| `0.4.0-rc.2` | `main`, release `v1.3.1` (package `1.3.1`) | macOS desktop 2026-12-29: syntax checks + host smoke test + 8 draft-client tests pass; live `/session-notes/api/list` HTTP 200; row active |
 | `0.4.0-rc.1` | `main`, release `v1.2.5` (package `1.0.2`) | Smoke test passed; live `/session-notes/api/list` returns 200 |
 | `0.3.0-rc.5` | `main`, release `v1.2.5` (package `1.0.2`) | Smoke test passed; runtime client works on both DSH 0.3 and 0.4 |
 
