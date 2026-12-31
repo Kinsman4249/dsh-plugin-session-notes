@@ -1,6 +1,6 @@
 {
   "name": "@Kinsman4249/dsh-session-notes",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "description": "Highlight & annotate DSH conversations with sticky notes, plus note-only draft sessions that appear in the sidebar under their workspace with the note kept as a composer draft until sent",
   "type": "module",
   "main": "lib/index.js",

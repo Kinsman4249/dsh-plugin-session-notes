@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
+### Changed
+
+- Local package version now tracks release tags (1.3.1 for v1.3.1); release workflow validates and stamps npm plugin versions.
+
 ## [1.3.1] - 2026-12-29
 
 ### Changed
